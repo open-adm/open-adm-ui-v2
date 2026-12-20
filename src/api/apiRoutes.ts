@@ -207,6 +207,7 @@ export enum ConfiguracaoMercadoPagoApiRoutePath {
 }
 
 export enum PedidoApiRoutePath {
+  Copiar = '/copiar',
   Criar = '/create',
   Download = '/download-pedido',
   Excluir = '/delete',

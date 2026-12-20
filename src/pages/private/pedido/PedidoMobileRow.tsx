@@ -13,11 +13,13 @@ import {
   type PedidoPaginacao,
 } from '../../../types/PedidoTypes'
 import { ExcluirPedidoButton } from './ExcluirPedidoButton'
+import { PedidoRepetirAcao } from './pedidoRepetirAcao'
 
 type PedidoMobileRowProps = {
   pedido: PedidoPaginacao
   downloadLoading: boolean
   excluirLoading: boolean
+  onRepetir: () => void
   onDownload: () => void
   onExcluir: () => Promise<boolean>
 }
@@ -28,6 +30,7 @@ export function PedidoMobileRow({
   excluirLoading,
   onDownload,
   onExcluir,
+  onRepetir,
 }: PedidoMobileRowProps) {
   const { navigate } = useNavigationApp()
   const { cores, getPaletteColor } = useThemeApp()
@@ -72,6 +75,12 @@ export function PedidoMobileRow({
         iconColor: cores.primary,
         label: 'Download do pedido',
         onClick: onDownload,
+      },
+      {
+        icon: PedidoRepetirAcao.Icon,
+        iconColor: cores.primary,
+        label: PedidoRepetirAcao.Label,
+        onClick: onRepetir,
       },
       {
         disabled: excluirLoading,

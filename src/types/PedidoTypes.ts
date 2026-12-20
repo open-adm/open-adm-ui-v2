@@ -5,6 +5,14 @@ import type { Produto } from './ProdutoTypes'
 import type { TabelaDePreco } from './TabelaDePrecoTypes'
 import type { Tamanho } from './TamanhoTypes'
 
+export type PedidoCopiaResumo = {
+  id: string
+  usuarioNome: string | null
+  valorTotal: number
+  quantidadeDeItens: number
+  dataDeCadastro: string
+}
+
 export enum PedidoFormField {
   EnderecoEntrega = 'enderecoEntrega',
   ItensPedido = 'itensPedido',

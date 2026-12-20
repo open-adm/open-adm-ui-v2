@@ -3,6 +3,7 @@ import type {
   Pedido,
   PedidoAtualizarStatusPayload,
   PedidoCobranca,
+  PedidoCopiaResumo,
   PedidoCriarPayload,
   PedidoItemAdicionarPayload,
   PedidoItemAtualizarQuantidadePayload,
@@ -15,7 +16,13 @@ import {
   PedidoCobrancaApiRoutePath,
 } from './apiRoutes'
 
+function rotaCopia(pedidoId: string) {
+  return `/${encodeURIComponent(pedidoId)}${PedidoApiRoutePath.Copiar}`
+}
+
 export function useApiPedido() {
+  const apiPreviaCopia = useApi({ method: ApiMethod.Get, url: ApiRoutePath.PedidoAdm })
+  const apiCopiar = useApi({ method: ApiMethod.Post, url: ApiRoutePath.PedidoAdm })
   const apiCriar = useApi({
     method: ApiMethod.Post,
     url: `${ApiRoutePath.PedidoAdm}${PedidoApiRoutePath.Criar}`,
@@ -67,6 +74,19 @@ export function useApiPedido() {
   })
 
   return {
+    previaCopia: {
+      fetch: (pedidoId: string) =>
+        apiPreviaCopia.action<PedidoCopiaResumo>({ urlParams: rotaCopia(pedidoId) }),
+      loading: apiPreviaCopia.loading,
+    },
+    copiar: {
+      fetch: (pedidoId: string) =>
+        apiCopiar.action<PedidoCopiaResumo>({
+          urlParams: rotaCopia(pedidoId),
+          message: 'Pedido repetido com sucesso',
+        }),
+      loading: apiCopiar.loading,
+    },
     relatorioPorPeriodo: {
       fetch: (body: RelatorioPedidoPayload) =>
         apiRelatorioPorPeriodo.action<RelatorioPedidoListagem>({ body }),

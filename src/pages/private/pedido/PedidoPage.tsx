@@ -25,6 +25,7 @@ import {
   PedidoStatusFiltro,
   PedidoStatusLabel,
   PedidoStatusOptions,
+  type PedidoCopiaResumo,
   type PedidoFiltros,
   type PedidoPaginacao,
 } from '../../../types/PedidoTypes'
@@ -33,6 +34,8 @@ import { formatarDataHoraUtcLocal } from '../../../utils/dateUtils'
 import { baixarPdf } from '../../../utils/pdfUtils'
 import { ExcluirPedidoButton } from './ExcluirPedidoButton'
 import { PedidoMobileRow } from './PedidoMobileRow'
+import { PedidoRepetirModal } from './PedidoRepetirModal'
+import { PedidoRepetirAcao } from './pedidoRepetirAcao'
 
 const PedidoTable = { Desktop: 'pedidos', Mobile: 'pedidos-mobile' } as const
 
@@ -46,7 +49,9 @@ type PedidoPageState = {
 }
 
 export function PedidoPage() {
-  const { download, excluir } = useApiPedido()
+  const { copiar, download, excluir, previaCopia } = useApiPedido()
+  const [pedidoParaRepetir, setPedidoParaRepetir] = useState<PedidoPaginacao>()
+  const [resumoCopia, setResumoCopia] = useState<PedidoCopiaResumo>()
   const { getItem, removeItem, setItem } = useLocalStorageApp()
   const { navigate } = useNavigationApp()
   const { cores, getPaletteColor } = useThemeApp()
@@ -102,6 +107,21 @@ export function PedidoPage() {
     const sucesso = await excluir.fetch(pedido.id)
     if (sucesso) setState((atual) => ({ ...atual, refresh: atual.refresh + 1 }))
     return sucesso
+  }
+
+  async function abrirRepeticao(pedido: PedidoPaginacao) {
+    setResumoCopia(undefined)
+    setPedidoParaRepetir(pedido)
+    setResumoCopia(await previaCopia.fetch(pedido.id))
+  }
+
+  async function repetirPedido() {
+    if (!pedidoParaRepetir || !resumoCopia || copiar.loading) return
+    const copia = await copiar.fetch(pedidoParaRepetir.id)
+    if (copia) {
+      setPedidoParaRepetir(undefined)
+      setState((atual) => ({ ...atual, refresh: atual.refresh + 1 }))
+    }
   }
 
   const desktopColumns: TypeColumns[] = [
@@ -213,7 +233,7 @@ export function PedidoPage() {
     {
       field: PedidoColumnField.Acoes,
       headerName: 'Ações',
-      width: 160,
+      width: 200,
       sortable: false,
       cellRenderer: ({ data }: ICellRendererParams<PedidoPaginacao>) =>
         data && (
@@ -238,6 +258,16 @@ export function PedidoPage() {
               tooltip="Download do pedido"
             >
               <IconApp color={cores.primary} icon="material-symbols-light:download" />
+            </IconButtonComTolltip>
+            <IconButtonComTolltip
+              aria-label={PedidoRepetirAcao.Label}
+              onClick={(event) => {
+                event.stopPropagation()
+                void abrirRepeticao(data)
+              }}
+              tooltip={PedidoRepetirAcao.Label}
+            >
+              <IconApp color={cores.primary} icon={PedidoRepetirAcao.Icon} />
             </IconButtonComTolltip>
             <ExcluirPedidoButton
               loading={excluir.loading}
@@ -264,6 +294,7 @@ export function PedidoPage() {
             excluirLoading={excluir.loading}
             onDownload={() => downloadPedido(data)}
             onExcluir={() => excluirPedido(data)}
+            onRepetir={() => abrirRepeticao(data)}
             pedido={data}
           />
         ) : null,
@@ -301,6 +332,17 @@ export function PedidoPage() {
         url={ApiRoutePath.Pedido}
         urlAdd={PrivateRoutePath.PedidoAdicionar}
       />
+      {pedidoParaRepetir && (
+        <PedidoRepetirModal
+          carregandoPrevia={previaCopia.loading}
+          confirmando={copiar.loading}
+          numero={pedidoParaRepetir.numero}
+          onClose={() => setPedidoParaRepetir(undefined)}
+          onConfirmar={repetirPedido}
+          onTentarNovamente={() => abrirRepeticao(pedidoParaRepetir)}
+          resumo={resumoCopia}
+        />
+      )}
       <ModalChildren
         close={() => setState((atual) => ({ ...atual, filtrosModalAberto: false }))}
         footerChildren={
