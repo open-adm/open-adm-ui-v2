@@ -45,3 +45,9 @@ export function formatarHoraUtcLocal(value?: string) {
     minute: '2-digit',
   }).format(date)
 }
+
+export function formatarData(date?: string): string | undefined {
+  if (!date || date.length === 0) return undefined
+  const newValue = date.slice(0, 10).split('-')
+  return `${newValue[2]}/${newValue[1]}/${newValue[0]}`
+}

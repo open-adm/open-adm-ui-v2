@@ -21,8 +21,8 @@ import {
 } from '../../../components/TextApp/TextApp'
 import { FormRoot } from '../../../form'
 import { useFormikAdapter } from '../../../hook/useFormikAdapter'
-import { useThemeApp } from '../../../hook/useThemeApp'
 import { useMediaQueryApp } from '../../../hook/useMediaQueryApp'
+import { useThemeApp } from '../../../hook/useThemeApp'
 import { YupAdapter } from '../../../lib/YupAdapter'
 import {
   TipoTransacaoFinanceira,
@@ -33,7 +33,7 @@ import {
   type TransacaoFinanceira,
   type TransacaoFinanceiraFiltro,
 } from '../../../types/TransacaoFinanceiraTypes'
-import { formatarDataHoraUtcLocal, formatarHoraUtcLocal } from '../../../utils/dateUtils'
+import { formatarData, formatarHoraUtcLocal } from '../../../utils/dateUtils'
 import { formatMoney } from '../../../utils/moneyUtils'
 
 const PeriodoInicial = { Dias: 30 } as const
@@ -72,9 +72,8 @@ type LancamentoExtratoProps = {
 function LancamentoExtrato({ transacao }: LancamentoExtratoProps) {
   const { cores } = useThemeApp()
   const entrada = transacao.tipoTransacaoFinanceira === TipoTransacaoFinanceira.Entrada
-  const descricao = transacao.parcela?.fatura?.usuario?.nome
-    ?? transacao.observacao
-    ?? ExtratoTexto.SemDescricao
+  const descricao =
+    transacao.parcela?.fatura?.usuario?.nome ?? transacao.observacao ?? ExtratoTexto.SemDescricao
   const valor = `${entrada ? '+' : '−'} ${formatMoney(Math.abs(transacao.valor))}`
 
   return (
@@ -89,10 +88,18 @@ function LancamentoExtrato({ transacao }: LancamentoExtratoProps) {
       width="100%"
     >
       <BoxApp flex={1} minWidth={0} overflow={BoxAppOverflow.Hidden}>
-        <TextApp noWrap weight={TextAppWeight.Medium}>{descricao}</TextApp>
-        <BoxApp alignItems={BoxAppAlignItems.Center} display={BoxAppDisplay.Flex} gap=".5rem" mt=".25rem">
+        <TextApp noWrap weight={TextAppWeight.Medium}>
+          {descricao}
+        </TextApp>
+        <BoxApp
+          alignItems={BoxAppAlignItems.Center}
+          display={BoxAppDisplay.Flex}
+          gap=".5rem"
+          mt=".25rem"
+        >
           <TextApp color={TextAppColor.Secondary} size={TextAppSize.Small}>
-            {formatarHoraUtcLocal(transacao.dataDeEfetivacao)} · {TipoTransacaoFinanceiraLabel[transacao.tipoTransacaoFinanceira]}
+            {formatarHoraUtcLocal(transacao.dataDeEfetivacao)} ·{' '}
+            {TipoTransacaoFinanceiraLabel[transacao.tipoTransacaoFinanceira]}
           </TextApp>
           {transacao.ehEstorno && (
             <BadgeApp cor={cores.warning} fontSize=".75rem" padding=".1rem .4rem" texto="Estorno" />
@@ -134,10 +141,12 @@ function GrupoExtrato({ data, grupo }: GrupoExtratoProps) {
         width="100%"
       >
         <TextApp noWrap sx={{ minWidth: 0 }} weight={TextAppWeight.SemiBold}>
-          {formatarDataHoraUtcLocal(data)}
+          {formatarData(data)}
         </TextApp>
         <BoxApp sx={{ flexShrink: 0 }}>
-          <TextApp align={TextAppAlign.Right} color={TextAppColor.Secondary} fontSize=".7rem">Total do dia</TextApp>
+          <TextApp align={TextAppAlign.Right} color={TextAppColor.Secondary} fontSize=".7rem">
+            Total do dia
+          </TextApp>
           <TextApp
             color={grupo.total >= 0 ? cores.success : cores.error}
             noWrap
